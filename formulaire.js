@@ -140,59 +140,77 @@ function afficher() {
     });
 }
 
-forme();
+
 function forme() {
-    const formulaire = document.getElementById('formulaire');
-   formulaire.addEventListener('submit', function(event) {
-       event.preventDefault(); // Empêche l'envoi du formulaire
-       // Ici, vous pouvez ajouter votre logique de validation et d'affichage
-   });
+  const formulaire =
+    document.forms["F"] || document.querySelector('form[name="F"]');
+  if (!formulaire) return;
+  formulaire.addEventListener("submit", function (event) {
+    event.preventDefault(); // Empêche l'envoi du formulaire
+    // logique de validation déjà gérée ailleurs
+  });
 }
 
 // Enregistrer les données valides dans localStorage
 function enregistrer(event) {
-    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+  if (event && typeof event.preventDefault === "function")
+    event.preventDefault();
 
-    // relancer les validations pour mettre à jour les messages d'erreur
-    verifiernom();
-    verifieradresse();
-    verifiercodepostal();
+  // relancer les validations pour mettre à jour les messages d'erreur
+  verifiernom();
+  verifieradresse();
+  verifiercodepostal();
 
-    const nom = document.getElementById('C1').value.trim();
-    const adresse = document.getElementById('C2').value.trim();
-    const codepostal = document.getElementById('C3').value.trim();
-    const localite = document.getElementById('C4').value.trim();
-    const pays = document.getElementById('lepays').value;
+  const nom = document.getElementById("C1").value.trim();
+  const adresse = document.getElementById("C2").value.trim();
+  const codepostal = document.getElementById("C3").value.trim();
+  const localite = document.getElementById("C4").value.trim();
+  const pays = document.getElementById("lepays").value;
 
-    const errNomVisible = document.getElementById('erreurNom').style.display === "block";
-    const errAdrVisible = document.getElementById('erreurAdresse2').style.display === "block";
-    const errPostalVisible = document.getElementById('erreurPostal').style.display === "block";
+  const errNomVisible =
+    document.getElementById("erreurNom").style.display === "block";
+  const errAdrVisible =
+    document.getElementById("erreurAdresse2").style.display === "block";
+  const errPostalVisible =
+    document.getElementById("erreurPostal").style.display === "block";
 
-    if (!nom || !adresse || !codepostal || !localite || !pays) {
-        alert("Veuillez remplir tous les champs du formulaire avant d'enregistrer.");
-        return;
-    }
+  if (!nom || !adresse || !codepostal || !localite || !pays) {
+    alert(
+      "Veuillez remplir tous les champs du formulaire avant d'enregistrer."
+    );
+    return;
+  }
 
-    if (errNomVisible || errAdrVisible || errPostalVisible) {
-        alert("Veuillez corriger les erreurs dans le formulaire avant d'enregistrer.");
-        return;
-    }
+  if (errNomVisible || errAdrVisible || errPostalVisible) {
+    alert(
+      "Veuillez corriger les erreurs dans le formulaire avant d'enregistrer."
+    );
+    return;
+  }
+  //enregistrement des données dans le localStorage.
+  const enregistrement = {
+    nom,
+    adresse,
+    codepostal,
+    localite,
+    pays,
+    sauvegardeLe: new Date().toISOString(),
+  };
 
-    const enregistrement = {
-        nom,
-        adresse,
-        codepostal,
-        localite,
-        pays,
-        sauvegardeLe: new Date().toISOString()
-    };
+  const cle = "formulaire_clients";
+  const existant = JSON.parse(localStorage.getItem(cle) || "[]");
+  existant.push(enregistrement);
+  localStorage.setItem(cle, JSON.stringify(existant));
 
-    const cle = 'formulaire_clients';
-    const existant = JSON.parse(localStorage.getItem(cle) || "[]");
-    existant.push(enregistrement);
-    localStorage.setItem(cle, JSON.stringify(existant));
+  // LOG pour vérifier en console
+  console.log("Enregistrement sauvegardé :", enregistrement);
+  console.log(
+    "Contenu localStorage (" + cle + "):",
+    JSON.parse(localStorage.getItem(cle))
+  );
 
-    alert("Données enregistrées avec succès dans le localStorage.");
+  alert("Données enregistrées avec succès dans le localStorage.");
 }
 
-document.getElementById('enregistrer').addEventListener('click', enregistrer);
+document.getElementById("enregistrer").addEventListener("click", enregistrer);
+
